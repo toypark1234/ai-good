@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI好棒棒</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5040dc">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI好棒棒">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px 16px;font-family:system-ui,"Noto Sans TC","PingFang TC",sans-serif;color:#fff;background:linear-gradient(160deg,#5040dc,#c8508e)}
+h1{font-size:clamp(48px,14vw,110px);margin:0;animation:pop 2.5s ease-in-out infinite}
+@keyframes pop{50%{transform:scale(1.07)}}
+p{margin:0;font-size:20px;opacity:.9}
+form{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
+input,button{font:inherit;font-size:18px;padding:14px 18px;border-radius:12px;border:0}
+button{background:#fff;color:#3a2fa0;font-weight:700;cursor:pointer}
+#err{color:#ffd6d6;min-height:1.4em;font-size:16px}
+.links{display:flex;flex-direction:column;gap:14px;width:min(420px,100%)}
+.links a{display:block;color:#3a2fa0;background:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:16px;font-size:18px}
+.links a small{display:block;font-weight:400;color:#666;margin-top:4px;font-size:14px}
+.hide{display:none}
+#inst{position:fixed;bottom:16px;right:16px;background:#fff;color:#3a2fa0;font-weight:700;border-radius:999px;padding:12px 20px;font-size:16px;border:0;cursor:pointer;box-shadow:0 4px 14px #0004}
+</style></head><body>
+<h1>AI好棒棒</h1>
+<form id="f">
+<p style="text-align:center">請登入</p>
+<input id="u" placeholder="帳號" autocomplete="username" required>
+<input id="p" type="password" placeholder="密碼" autocomplete="current-password" required>
+<button>登入</button><div id="err"></div>
+</form>
+<div id="list" class="links hide"></div>
+<button id="inst" class="hide">安裝成 App</button>
+<script>
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;const b=document.getElementById("inst");b.classList.remove("hide");b.onclick=async()=>{dp.prompt();await dp.userChoice;b.classList.add("hide")}});
+addEventListener("appinstalled",()=>document.getElementById("inst").classList.add("hide"));
+const BLOB="75Jed29mhsHKO7M5xjsurSW0jwzyV/y4u6g/NCM7CHdclCBw0qihLjxxPAFu+Y28UxjFQ7r0mi1agG7Au6U6yPKR0GLCLJw9QPq/hw9c/0ChI5tkcf0FD1Hg0JaWmgl/Z+3Ur13dV2rO+amsd2mSqx3tpts9BCTe1Fq875xmoEVYK288menvEsy05Dr7ZkhQv2e4uRW6POUXmwZsQMx56AakaVxejfMlHNKD+MCDuCmTIFWwXi67qhPMYQswedwfvhzDtmenKHqVOjaXGAswIcSY6RFwoaRIyiwTmgSs7pHdf2Jkrhfm88sAoSusMPw=",WRAPS=["rHUVpM93rIMT+8CzV4FzQPu1Z1j6egdeld7zcev0Sj6bEPY2lSpMCNjcBJ+EbI5Q08GL6DjRRgGFEyjWYNw1bKt+bZVIov5youlH6A=="],ITER=200000;
+const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const enc=new TextEncoder();
+async function unlock(u,p){
+  const base=await crypto.subtle.importKey('raw',enc.encode(u+"\n"+p),'PBKDF2',false,['deriveKey']);
+  for(const w of WRAPS){
+    const b=d(w);
+    try{
+      const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+      const K=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
+      const ck=await crypto.subtle.importKey('raw',K,'AES-GCM',false,['decrypt']);
+      const c=d(BLOB);
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:c.slice(0,12)},ck,c.slice(12));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }catch(e){}
+  }
+  return null;
+}
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const err=document.getElementById('err');err.textContent='驗證中…';
+  const rows=await unlock(document.getElementById('u').value.trim(),document.getElementById('p').value);
+  if(!rows){err.textContent='帳號或密碼錯誤';return}
+  document.getElementById('f').classList.add('hide');
+  const l=document.getElementById('list');l.classList.remove('hide');
+  for(const r of rows){
+    const a=document.createElement('a');a.textContent=r.t;
+    if(/^https?:\/\//.test(r.u)){a.href=r.u;a.target='_blank';a.rel='noopener'}
+    if(r.d){const s=document.createElement('small');s.textContent=r.d;a.appendChild(s)}
+    l.appendChild(a);
+  }
+});
+</script></body></html>

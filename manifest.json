@@ -1,0 +1,2 @@
+{"name":"AI好棒棒","short_name":"AI好棒棒","description":"AI好棒棒 整合頁","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#5040dc","theme_color":"#5040dc","lang":"zh-Hant",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

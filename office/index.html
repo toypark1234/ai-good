@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>辦公小工具</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5040dc">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="辦公小工具">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans TC","PingFang TC",sans-serif;background:#f1f0fb;color:#222}
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(160deg,#5040dc,#c8508e);color:#fff;padding:24px}
+.login h1{font-size:44px;margin:0}
+form{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
+input,button,select{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid #cfcbea}
+button{cursor:pointer}
+.login input{border:0;font-size:18px}.login button{border:0;background:#fff;color:#3a2fa0;font-weight:700;font-size:18px}
+.hide{display:none!important}
+header{background:linear-gradient(160deg,#5040dc,#c8508e);color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:22px}header small{opacity:.85}
+.qa{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:#fff;position:sticky;top:0;z-index:2;box-shadow:0 2px 6px #0001}
+.qa a{flex:none;text-decoration:none;background:#efedff;color:#3a2fa0;font-weight:700;border-radius:999px;padding:9px 14px;font-size:14px}
+main{display:grid;gap:14px;padding:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));max-width:1100px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 4px #0002}
+.card h2{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.card h2 a{font-size:13px;font-weight:400;color:#5040dc;text-decoration:none}
+.day{font-size:13px;color:#7a76a8;font-weight:700;margin:10px 0 4px}
+.ev{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #f0eefb;font-size:15px}
+.ev time{flex:none;width:92px;color:#5040dc;font-variant-numeric:tabular-nums;font-size:13px;padding-top:2px}
+.ev small{display:block;color:#888}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1 1 90px}
+.row button{background:#5040dc;color:#fff;border:0;font-weight:700}
+.file{display:block;padding:7px 0;border-bottom:1px solid #f0eefb;text-decoration:none;color:#222;font-size:14px}
+.file small{color:#888;display:block}
+.tile{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile a{background:#efedff;border-radius:12px;padding:12px;text-decoration:none;color:#3a2fa0;font-weight:700;font-size:14px;text-align:center}
+.note{font-size:12px;color:#888;margin-top:8px}
+#inst{position:fixed;bottom:14px;right:14px;background:#5040dc;color:#fff;border:0;font-weight:700;border-radius:999px;padding:11px 18px;box-shadow:0 4px 14px #0004}
+</style></head><body>
+<div class="login" id="login">
+<h1>辦公小工具</h1><p style="margin:0">請登入</p>
+<form id="f"><input id="u" placeholder="帳號" autocomplete="username" required><input id="p" type="password" placeholder="密碼" autocomplete="current-password" required><button>登入</button><div id="err" style="min-height:1.4em"></div></form>
+</div>
+<div id="app" class="hide">
+<header><h1>辦公小工具</h1><small id="sub"></small></header>
+<nav class="qa" id="qa"></nav>
+<main>
+<section class="card"><h2>日曆・近兩週 <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">開啟日曆</a></h2><div id="cal"></div>
+<div class="row" style="margin-top:12px"><input id="et" placeholder="新增行程標題" style="flex:2 1 160px"><input id="ed" type="date"><input id="es" type="time" value="09:00"><button id="eb">新增</button></div>
+<div class="note">按「新增」會開啟已填好的 Google 日曆新增頁，確認後儲存。</div></section>
+<section class="card"><h2>待辦 <a href="https://calendar.google.com/calendar/u/0/r/tasks" target="_blank" rel="noopener">開啟待辦</a></h2><div id="tasks" class="note" style="font-size:14px">目前沒有未完成的待辦。</div>
+<div class="row"><input id="tt" placeholder="新待辦" style="flex:2 1 160px"><button id="tb">新增</button></div><div class="note">待辦會開在 Google 日曆的任務面板，標題已複製到剪貼簿。</div></section>
+<section class="card"><h2>雲端硬碟・最近檔案 <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">開啟 Drive</a></h2><div id="files"></div></section>
+<section class="card"><h2>快速建立</h2><div class="tile" id="tile"></div></section>
+</main>
+<p class="note" style="text-align:center;padding-bottom:70px">資料快照時間：<span id="snap"></span>。要更新請告訴助理「更新辦公工具」。</p>
+</div>
+<button id="inst" class="hide">安裝成 App</button>
+<script>
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;const b=document.getElementById("inst");b.classList.remove("hide");b.onclick=async()=>{dp.prompt();await dp.userChoice;b.classList.add("hide")}});
+const BLOB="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",WRAPS=["erQvKNJnbRwK8/mwZLF6M6leb2iDuMz3l7UY739ZxIRZ+htB2F1eTi+ODk03aFXyXWBV1gphaR0XQNClJ0u6LluT5isp40u1fLTKXg=="],ITER=200000;
+const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=new TextEncoder(),$=i=>document.getElementById(i);
+async function unlock(u,p){const base=await crypto.subtle.importKey('raw',enc.encode(u+"\n"+p),'PBKDF2',false,['deriveKey']);
+for(const w of WRAPS){const b=d(w);try{const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+const K=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));const ck=await crypto.subtle.importKey('raw',K,'AES-GCM',false,['decrypt']);const c=d(BLOB);
+return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:c.slice(0,12)},ck,c.slice(12))))}catch(e){}}return null}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const W="日一二三四五六",pad=n=>String(n).padStart(2,'0');
+function link(a,t,u){const e=el('a',null,t);e.href=u;e.target='_blank';e.rel='noopener';return e}
+function render(D){
+ $('snap').textContent=D.snap;const now=new Date();$('sub').textContent=`${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} 週${W[now.getDay()]}`;
+ const Q=[["📅 新增行程","https://calendar.google.com/calendar/u/0/r/eventedit"],["📊 新試算表","https://sheets.new"],["📝 新文件","https://docs.new"],["🖼 新簡報","https://slides.new"],["✉️ 寫信","https://mail.google.com/mail/?view=cm"],["📁 Drive","https://drive.google.com"],["▶️ YouTube 工作室","https://studio.youtube.com"]];
+ Q.forEach(q=>$('qa').appendChild(link(0,q[0],q[1])));
+ [["📊 新試算表","https://sheets.new"],["📝 新文件","https://docs.new"],["🖼 新簡報","https://slides.new"],["📋 新表單","https://forms.new"],["⬆️ 上傳到 Drive","https://drive.google.com/drive/my-drive"],["🎬 上傳影片","https://studio.youtube.com/channel/UC-ZpgmGecyCeh8-v1iOHVBA/videos/upload"]].forEach(q=>$('tile').appendChild(link(0,q[0],q[1])));
+ let last='';D.events.sort((a,b)=>a[2]<b[2]?-1:1).forEach(v=>{const[t,cal,s,e,ad]=v,sd=new Date(s),k=s.slice(0,10);
+  if(k!==last){last=k;$('cal').appendChild(el('div','day',`${sd.getMonth()+1}/${sd.getDate()} 週${W[sd.getDay()]}`+(k===`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`?'・今天':'')))}
+  const r=el('div','ev');let tm=ad?'整天':`${pad(sd.getHours())}:${pad(sd.getMinutes())}–${pad(new Date(e).getHours())}:${pad(new Date(e).getMinutes())}`;
+  r.appendChild(el('time',null,tm));const x=el('div',null,t);x.appendChild(el('small',null,cal));r.appendChild(x);$('cal').appendChild(r)});
+ D.files.forEach(f=>{const a=link(0,f[0],f[2]);a.className='file';a.appendChild(el('small',null,f[1]+'・'+f[3]));$('files').appendChild(a)});
+ $('ed').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+ $('eb').onclick=()=>{const t=$('et').value||'新行程',dt=$('ed').value.replace(/-/g,''),tm=$('es').value.replace(':','')+'00';
+  const s=`${dt}T${tm}`,en=new Date(`${$('ed').value}T${$('es').value}:00`);en.setHours(en.getHours()+1);
+  const e2=`${en.getFullYear()}${pad(en.getMonth()+1)}${pad(en.getDate())}T${pad(en.getHours())}${pad(en.getMinutes())}00`;
+  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&dates=${s}/${e2}&ctz=Asia/Taipei`,'_blank','noopener')};
+ $('tb').onclick=()=>{const t=$('tt').value;if(t&&navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{});window.open('https://calendar.google.com/calendar/u/0/r/tasks','_blank','noopener')};
+}
+$('f').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='驗證中…';
+ const D=await unlock($('u').value.trim(),$('p').value);if(!D){$('err').textContent='帳號或密碼錯誤';return}
+ $('login').classList.add('hide');$('app').classList.remove('hide');render(D)});
+</script></body></html>
